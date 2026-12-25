@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/devceanias/ptero-cli-distro/main/in
 The installer detects the operating system and architecture, downloads the
 matching release archive, verifies it against `SHA256SUMS`, and installs
 `pterocli` to `~/.local/bin` (or `$PTEROCLI_INSTALL_DIR`). Set
-`PTEROCLI_VERSION=0.1.1` to pin a version.
+`PTEROCLI_VERSION=0.1.2` to pin a version.
 
 ### Windows
 
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/devceanias/ptero-cli-distro/main/install.p
 The installer detects the architecture, verifies the archive against
 `SHA256SUMS`, and installs `pterocli.exe` to
 `%LOCALAPPDATA%\Programs\pterocli`, adding that directory to your user `PATH`
-when needed. Set `$env:PTEROCLI_VERSION = '0.1.1'` to pin a version, or
+when needed. Set `$env:PTEROCLI_VERSION = '0.1.2'` to pin a version, or
 `$env:PTEROCLI_INSTALL_DIR` to choose another directory.
 
 ### Manual download
@@ -55,7 +55,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 or on Windows PowerShell:
 
 ```powershell
-$version = '0.1.1'
+$version = '0.1.2'
 Get-FileHash ".\pterocli_${version}_windows_amd64.zip" -Algorithm SHA256
 ```
 
