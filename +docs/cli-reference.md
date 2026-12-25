@@ -8,7 +8,7 @@
 - **Honest console capture.** `console send` captures best-effort output observed after a command is sent. It never claims to correlate output to a command, never retries the command automatically, and exits with code `4` when a requested `--match` pattern is not seen.
 - **No heavy dependencies.** The module depends only on `github.com/spf13/cobra` and `github.com/gorilla/websocket`.
 
-The CLI version is stored in [`VERSION`](VERSION) (`0.1.1`). It is independent of any panel extension version.
+The CLI version is recorded in `VERSION` (`0.1.1`). It is independent of any panel extension version.
 
 ---
 
