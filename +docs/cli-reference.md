@@ -4,11 +4,11 @@
 
 - **Pterodactyl 2.0 aware.** Routes, payload shapes, includes, signed URLs, and Wings WebSocket events follow the Pterodactyl 2.0 panel and Wings source. Legacy compatibility is noted where it exists (`admin nests`, `admin eggs --nest`).
 - **Two APIs, never mixed.** Normal commands use only the Client API (`/api/client`, `ptlc_...` keys). Administrator commands live under `admin` and use only the Application API (`/api/application`, `ptla_...` keys). A Client key is never sent to `/api/application`, and an Application key never silently escalates a Client command.
-- **Fail-closed production safety.** The environment defaults to `production`. Mutating and executing operations refuse to run there unless the operator passes `--authorize-production` for that invocation; destructive operations additionally require `--yes` or interactive confirmation. A flag is not authorization.
+- **Fail-closed production safety.** The environment defaults to `production`, and a stored production classification is a floor: `--environment development` or `PTEROCLI_ENVIRONMENT=development` cannot lower it. Mutating and executing operations refuse to run there unless the operator passes `--authorize-production` for that invocation; destructive operations additionally require `--yes` or interactive confirmation. A flag is not authorization. Verified development servers on a production profile can be explicitly allowed with profile `development_servers` patterns and selected with `--server`.
 - **Honest console capture.** `console send` captures best-effort output observed after a command is sent. It never claims to correlate output to a command, never retries the command automatically, and exits with code `4` when a requested `--match` pattern is not seen.
 - **No heavy dependencies.** The module depends only on `github.com/spf13/cobra` and `github.com/gorilla/websocket`.
 
-The CLI version is recorded in `VERSION` (`0.1.1`). It is independent of any panel extension version.
+The CLI version is recorded in `VERSION` (`0.1.2`). It is independent of any panel extension version.
 
 ---
 
@@ -176,7 +176,8 @@ Profile fields:
 | `client_token` | Optional Client API token. Environment variables are safer for shared machines. |
 | `app_token` | Optional Application API token. Used only by `admin` commands. |
 | `default_server` | Optional selector used when no `--server` or positional selector is given. |
-| `environment` | `development`, `staging`, or `production`. Missing means `production` (fail closed). |
+| `environment` | `development`, `staging`, or `production`. Missing means `production` (fail closed). An explicit `production` value is a floor that overrides cannot lower. |
+| `development_servers` | Optional glob patterns matched case-insensitively against the explicit `--server` selector. Matching server-scoped operations may use an explicit `--environment development` override on a production profile. Panel-wide admin/account operations never use this exception. |
 | `allow_http` | Permit plain HTTP to a non-loopback host in `development`/`staging`. Never allowed for non-loopback hosts in `production`. |
 
 On Unix, the config is written atomically with mode `0600` (directory `0700`). Do not commit config files containing tokens.
@@ -190,8 +191,9 @@ On Unix, the config is written atomically with mode `0600` (directory `0700`). D
 | `PTEROCLI_APP_TOKEN` | `PTERO_API_KEY` | Application API key (`ptla_...`). |
 | `PTEROCLI_DEFAULT_SERVER` | `PTERO_DEFAULT_SERVER` | Default server selector. |
 | `PTEROCLI_PROFILE` | — | Profile name to use for this invocation. |
-| `PTEROCLI_ENVIRONMENT` | — | Environment classification override. |
-| `PTEROCLI_CONFIG` | — | Config file path. |
+| `PTEROCLI_ENVIRONMENT` | - | Environment classification override; cannot lower a stored production profile. |
+| `PTEROCLI_DEVELOPMENT_SERVERS` | - | Comma-separated development-server selector patterns overriding the profile list. |
+| `PTEROCLI_CONFIG` | - | Config file path. |
 | `PTEROCLI_CACHE_DIR` | — | Cache directory (short-lived server list cache). |
 | `PTEROCLI_ALLOW_HTTP` | — | Boolean override for `allow_http` for trusted development panels. |
 
@@ -206,7 +208,7 @@ Native `PTEROCLI_*` variables take precedence over the legacy `PTERO_*` names wh
 
 **Profile selection:** `--profile` > `PTEROCLI_PROFILE` > file `default_profile` > `"default"`. An explicitly requested profile that does not exist is an error, not a silent fallback.
 
-**Environment classification:** `--environment` > `PTEROCLI_ENVIRONMENT` > profile `environment` > `production`.
+**Environment classification:** requested value is `--environment` > `PTEROCLI_ENVIRONMENT` > profile `environment` > `production`, but it is clamped to the stored profile `environment` floor. A production profile stays production unless the explicit `--server` selector matches `development_servers` and the command is server-scoped; server-scoped `--environment development` on a nonmatching or positional-only selector is refused. Panel-wide admin/account mutations never use the development-server exception.
 
 Accepted environment values:
 
@@ -284,11 +286,16 @@ If no environment is configured, `pterocli` treats the profile as **production**
 
 ```sh
 pterocli config init --panel-url http://127.0.0.1:8080 --environment development
-# or per invocation:
-pterocli --environment development servers list
 ```
 
-Classification is about the consequence of an action, not whether the hostname looks like production. A production-classified panel can still be inspected freely; every mutation is gated.
+Classification is about the consequence of an action, not whether the hostname looks like production. A production-classified panel can still be inspected freely; every mutation is gated. `--environment development` and `PTEROCLI_ENVIRONMENT=development` cannot lower a stored production classification. A mixed panel that hosts verified development servers can explicitly allow them:
+
+```sh
+pterocli config set --development-server 'dev.*'
+pterocli --environment development --server dev.practice-helm power restart --wait
+```
+
+The pattern matches only the explicit `--server` selector, and only server-scoped operations use the exception. A production server, an unmatched selector, a positional-only selector, and every `admin`/account mutation remain gated.
 
 ### Gate 1: production authorization
 
@@ -608,9 +615,9 @@ Use `pterocli <command> --help` for the authoritative flag list. Safety labels: 
 
 | Command | Purpose |
 | --- | --- |
-| `config init` | Create the config file and a profile. Requires `--panel-url`. Flags: `--panel-url`, `--environment` (global), `--profile` (global), `--client-token[-stdin]`, `--app-token[-stdin]`, `--default-server`, `--allow-http`, `--force`. |
+| `config init` | Create the config file and a profile. Requires `--panel-url`. Flags: `--panel-url`, `--environment` (global), `--profile` (global), `--client-token[-stdin]`, `--app-token[-stdin]`, `--default-server`, `--development-server PATTERN` (repeatable), `--allow-http`, `--force`. |
 | `config show` | Show the effective profile. Tokens show `[REDACTED]` unless `--show-secrets`. |
-| `config set` | Modify the selected profile. Flags: `--panel-url`, `--client-token[-stdin]`, `--clear-client-token`, `--app-token[-stdin]`, `--clear-app-token`, `--default-server`, `--allow-http`, plus global `--profile`/`--environment`. At least one change is required. |
+| `config set` | Modify the selected profile. Flags: `--panel-url`, `--client-token[-stdin]`, `--clear-client-token`, `--app-token[-stdin]`, `--clear-app-token`, `--default-server`, `--development-server PATTERN` (repeatable, replaces the list), `--clear-development-servers`, `--allow-http`, plus global `--profile`/`--environment`. At least one change is required. |
 | `config profiles list` | List profiles with default marker, panel URL, environment, and token-configured flags. Never shows tokens. Alias: `config profile list`. |
 | `config profiles use NAME` | Set `default_profile`. |
 
