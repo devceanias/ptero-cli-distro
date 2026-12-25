@@ -12,19 +12,19 @@ The CLI version is recorded in `VERSION` (`0.1.1`). It is independent of any pan
 
 ---
 
-## Contents
+## Annotated Contents
 
-- [Install and build](#install-and-build)
-- [Quick start](#quick-start)
-- [Configuration and credentials](#configuration-and-credentials)
-- [Production safety](#production-safety)
-- [Output formats, JSON, and exit codes](#output-formats-json-and-exit-codes)
-- [Server selection, caching, and pagination](#server-selection-caching-and-pagination)
-- [Console semantics](#console-semantics)
-- [Command reference](#command-reference)
-- [Examples](#examples)
-- [Troubleshooting](#troubleshooting)
-- [Development and testing](#development-and-testing)
+- [Install and build](#install-and-build) - **Reference:** build, cross-compile and install instructions.
+- [Quick start](#quick-start) - **Reference:** first commands for discovery, console, files and configuration.
+- [Configuration and credentials](#configuration-and-credentials) - **Mandatory:** profile, environment and credential handling rules.
+- [Production safety](#production-safety) - **Mandatory:** production authorisation and destructive confirmation requirements.
+- [Output formats, JSON, and exit codes](#output-formats-json-and-exit-codes) - **Reference:** compact, table and JSON output and stable exit codes.
+- [Server selection, caching, and pagination](#server-selection-caching-and-pagination) - **Contextual:** server name, identifier and UUID resolution, ambiguity handling, cache and bounds.
+- [Console semantics](#console-semantics) - **Mandatory:** best-effort capture contract, matching, bounded waits and output limits.
+- [Command reference](#command-reference) - **Reference:** command groups and flags across the Client and Application APIs.
+- [Examples](#examples) - **Reference:** worked command examples and common workflows.
+- [Troubleshooting](#troubleshooting) - **Contextual:** diagnostics and common failure explanations.
+- [Development and testing](#development-and-testing) - **Reference:** local test and build workflow.
 
 ---
 
