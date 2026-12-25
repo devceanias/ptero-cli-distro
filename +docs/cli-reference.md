@@ -1,4 +1,4 @@
-# pterocli
+# CLI Reference
 
 `pterocli` is a standalone command-line client for Pterodactyl panels. It is built for people and automation that need predictable commands, structured output, and explicit safety boundaries around mutating server operations.
 

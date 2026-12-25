@@ -8,7 +8,7 @@ cross-compiled release binaries, their SHA-256 checksums and the installers so
 that anyone can install and update the CLI without access to the source.
 
 - Releases: <https://github.com/devceanias/ptero-cli-distro/releases>
-- CLI documentation: [`docs/cli.md`](docs/cli.md)
+- CLI documentation: [`+docs/cli-reference.md`](+docs/cli-reference.md)
 
 ## Install
 
@@ -21,7 +21,7 @@ curl -fsSL https://raw.githubusercontent.com/devceanias/ptero-cli-distro/main/in
 The installer detects the operating system and architecture, downloads the
 matching release archive, verifies it against `SHA256SUMS`, and installs
 `pterocli` to `~/.local/bin` (or `$PTEROCLI_INSTALL_DIR`). Set
-`PTEROCLI_VERSION=0.1.0` to pin a version.
+`PTEROCLI_VERSION=0.1.1` to pin a version.
 
 ### Windows
 
@@ -32,7 +32,7 @@ irm https://raw.githubusercontent.com/devceanias/ptero-cli-distro/main/install.p
 The installer detects the architecture, verifies the archive against
 `SHA256SUMS`, and installs `pterocli.exe` to
 `%LOCALAPPDATA%\Programs\pterocli`, adding that directory to your user `PATH`
-when needed. Set `$env:PTEROCLI_VERSION = '0.1.0'` to pin a version, or
+when needed. Set `$env:PTEROCLI_VERSION = '0.1.1'` to pin a version, or
 `$env:PTEROCLI_INSTALL_DIR` to choose another directory.
 
 ### Manual download
@@ -55,7 +55,7 @@ sha256sum --check --ignore-missing SHA256SUMS
 or on Windows PowerShell:
 
 ```powershell
-$version = '0.1.0'
+$version = '0.1.1'
 Get-FileHash ".\pterocli_${version}_windows_amd64.zip" -Algorithm SHA256
 ```
 
@@ -75,7 +75,7 @@ Ordinary server management uses a **Client API key** created at
 `pterocli admin` and require a **Application API key** created at
 `<panel>/admin/api`.
 
-See [`docs/cli.md`](docs/cli.md) for the full command reference, configuration
+See [`+docs/cli-reference.md`](+docs/cli-reference.md) for the full command reference, configuration
 profiles, JSON output, console capture semantics and production authorisation
 rules.
 
