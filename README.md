@@ -55,7 +55,8 @@ sha256sum --check --ignore-missing SHA256SUMS
 or on Windows PowerShell:
 
 ```powershell
-Get-FileHash .\pterocli_<version>_windows_amd64.zip -Algorithm SHA256
+$version = '0.1.0'
+Get-FileHash ".\pterocli_${version}_windows_amd64.zip" -Algorithm SHA256
 ```
 
 ## Quick start

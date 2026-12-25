@@ -12,8 +12,12 @@ $ErrorActionPreference = 'Stop'
 $repository = if ($env:PTEROCLI_REPOSITORY) { $env:PTEROCLI_REPOSITORY } else { 'devceanias/ptero-cli-distro' }
 $installDir = if ($env:PTEROCLI_INSTALL_DIR) { $env:PTEROCLI_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\pterocli' }
 
-$osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
-switch ($osArch.ToString()) {
+try {
+    $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+} catch {
+    $osArch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'Arm64' } else { 'X64' }
+}
+switch ($osArch) {
     'X64' { $arch = 'amd64' }
     'Arm64' { $arch = 'arm64' }
     default { throw "Unsupported architecture: $osArch" }
