@@ -8,7 +8,7 @@
 - **Honest console capture.** `console send` captures best-effort output observed after a command is sent. It never claims to correlate output to a command, never retries the command automatically, and exits with code `4` when a requested `--match` pattern is not seen.
 - **No heavy dependencies.** The module depends only on `github.com/spf13/cobra` and `github.com/gorilla/websocket`.
 
-The CLI version is recorded in `VERSION` (`0.1.2`). It is independent of any panel extension version.
+The CLI version is recorded in `VERSION` (`0.1.3`). It is independent of any panel extension version.
 
 ---
 
@@ -273,6 +273,7 @@ pterocli config profiles use production
 `servers list` and server resolution use a short-lived (5 minute) on-disk cache of the accessible server list under the cache directory (`PTEROCLI_CACHE_DIR`, otherwise `os.UserCacheDir()/pterocli`). The cache filename is a hash of the panel URL and Client token, so changing either starts a fresh cache; no token is stored in the cache. The cache contains only server metadata (identifiers, UUIDs, names, limits, status).
 
 - `pterocli servers list --refresh` bypasses the cache and refetches.
+- The administrator listing (`servers list --all`, and the resolution fallback below) is cached in a separate entry with the same lifetime and refresh rules.
 - If resolution fails against cached data, the CLI refreshes once before reporting not found or ambiguous.
 - Cache read/write failures are ignored for normal commands and reported as a warning by `doctor`.
 
@@ -510,6 +511,8 @@ If no selector is supplied, the CLI uses the profile's `default_server`; otherwi
 - no accessible servers → `server_not_found` (exit `3`);
 - multiple accessible servers → `server_ambiguous` (exit `3`) listing the choices.
 
+Administrator fallback: the default listing only contains servers the key's account owns or is a subuser of. When an explicit selector matches nothing there, the CLI retries against the administrator listing (`GET /api/client?type=admin-all`) and resolves in it with the same matching order. Member servers always win, and an ambiguous match (in either listing) is never retried or guessed. A non-administrator key gets an empty or rejected (HTTP 400/403/404/422) administrator listing and keeps the original `server_not_found` error; network, authentication and server failures are reported as such. Environment classification and production authorization apply to servers found this way exactly as to any other.
+
 Client API paths use the resolved server's `identifier` (falling back to UUID). Admin commands use internal numeric IDs and never resolve server names automatically.
 
 ### Pagination
@@ -625,7 +628,7 @@ Use `pterocli <command> --help` for the authoritative flag list. Safety labels: 
 
 | Command | Purpose | Safety |
 | --- | --- | --- |
-| `servers list [--refresh]` | List accessible servers. Alias: `ls`. | R |
+| `servers list [--refresh] [--all]` | List accessible servers. `--all` lists every panel server (`GET /api/client?type=admin-all`, administrator keys only). Alias: `ls`. | R |
 | `servers show [SERVER]` | Server details, limits, SFTP details, ownership, effective `user_permissions`. | R |
 | `servers status [SERVER]` | Live state and resource usage (`current_state`, memory, CPU, disk, network, uptime). Aliases: `resources`, `stats`. | R |
 | `servers permissions` | List the panel's subuser permission catalog from `/api/client/permissions`. | R |
@@ -862,6 +865,7 @@ pterocli servers list
 ```sh
 pterocli servers list
 pterocli servers list -o json
+pterocli servers list --all   # every panel server (administrator Client keys)
 pterocli --server survival servers show
 pterocli servers show abc12345 -o json
 pterocli servers status survival
